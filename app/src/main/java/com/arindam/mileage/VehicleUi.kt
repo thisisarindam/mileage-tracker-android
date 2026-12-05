@@ -87,7 +87,7 @@ fun VehicleManager(data: ScreenData, busy: Boolean, dismiss: () -> Unit, select:
         var error by remember { mutableStateOf("") }
         Dialog(onDismissRequest = { if (!busy) editing = false }, properties = DialogProperties(usePlatformDefaultWidth = false)) {
             DialogMotion()
-            Surface(Modifier.fillMaxSize()) { Column(Modifier.windowInsetsPadding(WindowInsets.safeDrawing).imePadding()) {
+            Surface(Modifier.fillMaxSize()) { Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing).imePadding()) {
                 TopAppBar(title = { Text(if (vehicle == null) "Add Vehicle" else "Edit Vehicle") }, navigationIcon = {
                     TextButton(onClick = { editing = false }, enabled = !busy) { Text("Cancel") }
                 })
