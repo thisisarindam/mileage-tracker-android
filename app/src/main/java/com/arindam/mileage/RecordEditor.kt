@@ -47,10 +47,21 @@ fun RecordEditor(kind: String, fuel: Fuel?, service: Maintenance?, busy: Boolean
         }, dismissButton = { TextButton(onClick = { showDatePicker = false }) { Text("Cancel") } }) { DialogMotion(); DatePicker(picker) }
     }
     fun recalculate() { cost = runCatching { Mileage.newTotal(litres, price) }.getOrDefault("") }
+    fun submitRecord() {
+        try {
+            if (kind == "fuel") {
+                val f = (fuel ?: Fuel(date = date, odometer = odo, litres = litres, pricePerLitre = price, totalCost = cost)).copy(date = date, odometer = odo, litres = litres, pricePerLitre = price, totalCost = cost, station = title, notes = notes, vehicleId = fuel?.vehicleId ?: vehicleId, tankStatus = tankStatus, missedEntry = missedEntry)
+                f.validate(); saveFuel(f)
+            } else {
+                val m = (service ?: Maintenance(date = date, serviceType = title, odometer = odo, totalCost = cost)).copy(date = date, serviceType = title, odometer = odo, totalCost = cost, notes = notes, vehicleId = service?.vehicleId ?: vehicleId)
+                m.validate(); saveService(m)
+            }
+        } catch (e: Exception) { error = e.message ?: "Check the fields" }
+    }
     Dialog(onDismissRequest = { if (!busy) cancel() }, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         DialogMotion()
         Surface(Modifier.fillMaxSize()) { Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing).imePadding()) {
-            TopAppBar(title = { Text(if (fuel != null || service != null) "Edit record" else if (kind == "fuel") "Add Fuel Entry" else "Add Service Log") }, navigationIcon = { TextButton(shape = RoundedCornerShape(100.dp), enabled = !busy, onClick = cancel) { Text("Cancel") } })
+            TopAppBar(title = { Text(if (fuel != null || service != null) "Edit record" else if (kind == "fuel") "Add Fuel Entry" else "Add Service Log") }, navigationIcon = { TextButton(shape = RoundedCornerShape(100.dp), enabled = !busy, onClick = cancel) { Text("Cancel") } }, actions = { TextButton(enabled = !busy, onClick = { submitRecord() }) { Text(if (fuel != null || service != null) "Update" else "Save") } })
             Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text("Vehicle: $vehicleName", style = MaterialTheme.typography.titleSmall)
                 if (kind == "fuel" && fuel == null && lastFuel != null) {
@@ -88,17 +99,7 @@ fun RecordEditor(kind: String, fuel: Fuel?, service: Maintenance?, busy: Boolean
                 OutlinedTextField(notes, { notes = it }, label = { Text("Notes (optional)") }, modifier = Modifier.fillMaxWidth(), minLines = 3)
                 if (error.isNotBlank()) Text(error, color = MaterialTheme.colorScheme.error)
             }
-            Button(shape = RoundedCornerShape(100.dp), enabled = !busy, modifier = Modifier.fillMaxWidth().padding(16.dp), onClick = {
-                try {
-                    if (kind == "fuel") {
-                        val f = (fuel ?: Fuel(date = date, odometer = odo, litres = litres, pricePerLitre = price, totalCost = cost)).copy(date = date, odometer = odo, litres = litres, pricePerLitre = price, totalCost = cost, station = title, notes = notes, vehicleId = fuel?.vehicleId ?: vehicleId, tankStatus = tankStatus, missedEntry = missedEntry)
-                        f.validate(); saveFuel(f)
-                    } else {
-                        val m = (service ?: Maintenance(date = date, serviceType = title, odometer = odo, totalCost = cost)).copy(date = date, serviceType = title, odometer = odo, totalCost = cost, notes = notes, vehicleId = service?.vehicleId ?: vehicleId)
-                        m.validate(); saveService(m)
-                    }
-                } catch (e: Exception) { error = e.message ?: "Check the fields" }
-            }) { Text(if (fuel != null || service != null) "Update Entry" else if (kind == "fuel") "Save Entry" else "Save Log") }
+
         } }
     }
 }
