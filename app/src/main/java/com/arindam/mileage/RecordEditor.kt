@@ -49,7 +49,7 @@ fun RecordEditor(kind: String, fuel: Fuel?, service: Maintenance?, busy: Boolean
     fun recalculate() { cost = runCatching { Mileage.newTotal(litres, price) }.getOrDefault("") }
     Dialog(onDismissRequest = { if (!busy) cancel() }, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         DialogMotion()
-        Surface(Modifier.fillMaxSize()) { Column(Modifier.windowInsetsPadding(WindowInsets.safeDrawing).imePadding()) {
+        Surface(Modifier.fillMaxSize()) { Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing).imePadding()) {
             TopAppBar(title = { Text(if (fuel != null || service != null) "Edit record" else if (kind == "fuel") "Add Fuel Entry" else "Add Service Log") }, navigationIcon = { TextButton(shape = RoundedCornerShape(100.dp), enabled = !busy, onClick = cancel) { Text("Cancel") } })
             Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text("Vehicle: $vehicleName", style = MaterialTheme.typography.titleSmall)
