@@ -85,11 +85,19 @@ fun VehicleManager(data: ScreenData, busy: Boolean, dismiss: () -> Unit, select:
         var model by rememberSaveable(vehicleJson) { mutableStateOf(vehicle?.model ?: "") }
         var registration by rememberSaveable(vehicleJson) { mutableStateOf(vehicle?.registration ?: "") }
         var error by remember { mutableStateOf("") }
+        fun submitVehicle() {
+            try {
+                val v = (vehicle ?: Vehicle(name = name.trim())).copy(name = name.trim(), model = model.trim(), registration = registration.trim())
+                v.validate(); save(v, vehicle != null) { editing = false }
+            } catch (e: Exception) { error = e.message ?: "Check vehicle details" }
+        }
         Dialog(onDismissRequest = { if (!busy) editing = false }, properties = DialogProperties(usePlatformDefaultWidth = false)) {
             DialogMotion()
             Surface(Modifier.fillMaxSize()) { Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing).imePadding()) {
                 TopAppBar(title = { Text(if (vehicle == null) "Add Vehicle" else "Edit Vehicle") }, navigationIcon = {
                     TextButton(onClick = { editing = false }, enabled = !busy) { Text("Cancel") }
+                }, actions = {
+                    TextButton(onClick = { submitVehicle() }, enabled = !busy) { Text("Save") }
                 })
                 Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     OutlinedTextField(name, { if (it.length <= 80) name = it }, label = { Text("Vehicle name") }, singleLine = true, modifier = Modifier.fillMaxWidth())
@@ -97,12 +105,7 @@ fun VehicleManager(data: ScreenData, busy: Boolean, dismiss: () -> Unit, select:
                     OutlinedTextField(registration, { if (it.length <= 32) registration = it }, label = { Text("Registration (optional)") }, singleLine = true, modifier = Modifier.fillMaxWidth())
                     if (error.isNotEmpty()) Text(error, color = MaterialTheme.colorScheme.error)
                 }
-                Button(modifier = Modifier.fillMaxWidth().padding(16.dp), onClick = {
-                    try {
-                        val v = (vehicle ?: Vehicle(name = name.trim())).copy(name = name.trim(), model = model.trim(), registration = registration.trim())
-                        v.validate(); save(v, vehicle != null) { editing = false }
-                    } catch (e: Exception) { error = e.message ?: "Check vehicle details" }
-                }, enabled = !busy) { Text("Save Vehicle") }
+
             } }
         }
     }
