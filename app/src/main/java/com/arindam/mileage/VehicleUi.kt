@@ -97,7 +97,7 @@ fun VehicleManager(data: ScreenData, busy: Boolean, dismiss: () -> Unit, select:
                 TopAppBar(title = { Text(if (vehicle == null) "Add Vehicle" else "Edit Vehicle") }, navigationIcon = {
                     TextButton(onClick = { editing = false }, enabled = !busy) { Text("Cancel") }
                 }, actions = {
-                    TextButton(onClick = { submitVehicle() }, enabled = !busy) { Text("Save") }
+                    TextButton(onClick = { submitVehicle() }, enabled = !busy) { Text(if (vehicle == null) "Save Vehicle" else "Update Vehicle") }
                 })
                 Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     OutlinedTextField(name, { if (it.length <= 80) name = it }, label = { Text("Vehicle name") }, singleLine = true, modifier = Modifier.fillMaxWidth())
